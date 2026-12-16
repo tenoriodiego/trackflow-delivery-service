@@ -6,6 +6,8 @@ import java.util.UUID;
 
 import br.com.trackflow.delivery.service.courier.entity.Courier;
 import br.com.trackflow.delivery.service.delivery.enums.DeliveryStatus;
+import br.com.trackflow.delivery.service.shared.exception.InactiveCourierException;
+import br.com.trackflow.delivery.service.shared.exception.InvalidDeliveryStatusTransitionException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -94,8 +96,7 @@ public class Delivery {
         }
 
         if (!courier.isActive()) {
-            throw new IllegalArgumentException(
-                    "Cannot assign an inactive courier.");
+            throw new InactiveCourierException();
         }
 
         if (!this.createdBy.equals(courier.getCreatedBy())) {
@@ -106,16 +107,17 @@ public class Delivery {
         this.courier = courier;
     }
 
-    public void changeStatus(DeliveryStatus status) {
+    public void changeStatus(DeliveryStatus newStatus) {
 
-        if (status == null) {
-            throw new IllegalArgumentException(
-                    "Delivery status cannot be null.");
+        if (!this.status.canTransitionTo(newStatus)) {
+            throw new InvalidDeliveryStatusTransitionException(
+                    this.status.name(),
+                    String.valueOf(newStatus));
         }
 
-        this.status = status;
+        this.status = newStatus;
 
-        if (status == DeliveryStatus.DELIVERED) {
+        if (newStatus == DeliveryStatus.DELIVERED) {
             this.deliveredAt = Instant.now();
         }
     }
