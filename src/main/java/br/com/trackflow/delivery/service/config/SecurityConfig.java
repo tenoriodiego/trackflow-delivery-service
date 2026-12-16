@@ -40,8 +40,8 @@ public class SecurityConfig {
                                                 .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                                 .authorizeHttpRequests(auth -> auth
                                                 .requestMatchers(
-                                                                "/swagger-ui.html",
                                                                 "/swagger-ui/**",
+                                                                "/swagger-ui.html",
                                                                 "/v3/api-docs/**",
                                                                 "/actuator/health")
                                                 .permitAll()
