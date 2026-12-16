@@ -1,0 +1,16 @@
+services:
+  delivery-db:
+    image: postgres:17
+    container_name: trackflow-delivery-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: trackflow_deliveries
+      POSTGRES_USER: ${DB_USERNAME}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5434:5432"
+    volumes:
+      - delivery-postgres-data:/var/lib/postgresql/data
+
+volumes:
+  delivery-postgres-data:
