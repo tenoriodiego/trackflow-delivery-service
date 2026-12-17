@@ -18,7 +18,14 @@ import org.springframework.web.bind.annotation.RestController;
 import br.com.trackflow.delivery.service.delivery.service.DeliveryService;
 import br.com.trackflow.delivery.service.event.dto.response.DeliveryEventResponse;
 import br.com.trackflow.delivery.service.shared.security.AuthenticatedUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 
+@Tag(name = "Delivery Events", description = "Consulta do histórico de eventos das entregas.")
+@SecurityRequirement(name = "bearerAuth")
 @RestController
 @RequestMapping("/api/v1/deliveries/{deliveryId}/events")
 public class DeliveryEventController {
@@ -29,6 +36,12 @@ public class DeliveryEventController {
         this.deliveryService = deliveryService;
     }
 
+    @Operation(summary = "Consultar histórico da entrega", description = "Retorna o histórico de eventos de uma entrega, incluindo alterações de status e ações registradas.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Histórico retornado."),
+            @ApiResponse(responseCode = "401", description = "Usuário não autenticado."),
+            @ApiResponse(responseCode = "404", description = "Entrega não encontrada.")
+    })
     @GetMapping
     public ResponseEntity<Page<DeliveryEventResponse>> getEvents(
             @AuthenticationPrincipal Jwt jwt,
